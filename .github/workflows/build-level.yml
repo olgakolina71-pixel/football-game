@@ -16,6 +16,6 @@ jobs:
       - name: Upload level
         uses: actions/upload-artifact@v4
         with:
-          name: AURORA-CIRCUIT
-          path: dist/AURORA_CIRCUIT.gmd
+          name: VOLTAGE-RIOT
+          path: dist/VOLTAGE_RIOT.gmd
           if-no-files-found: error
