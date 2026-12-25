@@ -1,110 +1,124 @@
 #!/usr/bin/env python3
-"""Build AURORA CIRCUIT: a medium-difficulty, heavily decorated GD 2.2 level."""
+"""Build AURORA CIRCUIT v2: readable gameplay, clean spawn, 200+ live effects."""
 from __future__ import annotations
 import base64, gzip, plistlib
 from pathlib import Path
 
 OUT = Path("dist/AURORA_CIRCUIT.gmd")
 objects: list[str] = []
+trigger_count = 0
 
-# All object positions are snapped to GD's 30-unit editor grid.
 def obj(oid: int, x: float, y: float, **props: object) -> None:
-    x = round(round(x / 30) * 30, 2)
-    y = round(round(y / 30) * 30, 2)
-    fields = {"1": oid, "2": x, "3": y}
+    fields = {"1": oid, "2": round(x, 2), "3": round(y, 2)}
     fields.update({str(k): v for k, v in props.items()})
     objects.append(",".join(f"{k},{v}" for k, v in sorted(fields.items(), key=lambda p: int(p[0]))) + ";")
 
-def block(x, y, sx=1, sy=1, color=1001, z=0, rot=None):
+def block(x, y, sx=1, sy=1, color=1001, z=0, rot=None, group=None):
     p = {"21": 1004, "22": color, "24": z}
     if sx != 1: p["128"] = sx
     if sy != 1: p["129"] = sy
     if rot is not None: p["6"] = rot
+    if group is not None: p["57"] = str(group)
     obj(1, x, y, **p)
 
 def spike(x, y=30, color=1009, rot=None):
-    p = {"21":1004, "22":color}
+    p = {"21": 1004, "22": color}
     if rot is not None: p["6"] = rot
     obj(8, x, y, **p)
 
 def orb(oid, x, y, color=1004):
-    obj(oid, x, y, **{"21":1004, "22":color, "24":1})
+    obj(oid, x, y, **{"21": 1004, "22": color, "24": 1})
+
+def pulse(x, group, strength=1.0):
+    global trigger_count
+    # Pulse trigger targeting a real decoration group; auto-activates as player passes.
+    obj(1006, x, 0, **{
+        "10": 0.25, "45": 0.08, "46": 0.04, "47": 0.13,
+        "51": group, "35": strength
+    })
+    trigger_count += 1
 
 def build():
     end_x = 10800
-    # Solid floor with intentional, clearly signposted gaps.
-    gaps = [(1830,1890),(3540,3600),(5250,5340),(6960,7020),(8670,8760),(10110,10170)]
-    for x in range(0, end_x+30, 30):
-        if not any(a <= x <= b for a,b in gaps):
-            block(x, 15, color=1001)
-
-    # Seven readable gameplay phrases. Mostly single hazards; occasional doubles
-    # are preceded by an orb or a wider approach.
-    phrases = [
-      [330,630,930,1230,1530],
-      [2100,2400,2700,3000,3300],
-      [3780,4080,4380,4680,4980],
-      [5550,5850,6150,6450,6750],
-      [7200,7500,7800,8100,8400],
-      [8970,9270,9570,9870],
-      [10320,10560],
+    # Spawn runway: no custom collision floor, no hazards, no decorations near spawn.
+    # The game's own ground is used so the player cannot spawn inside a block.
+    # 6 gameplay chapters, with changing rhythms and jump interactions.
+    patterns = [
+        # Intro: wide, readable single jumps
+        [(960,1),(1230,1),(1530,2),(1890,1),(2190,1),(2490,2),(2850,1)],
+        # Syncopated section: alternating short/long gaps and an orb route
+        [(3270,1),(3540,2),(3930,1),(4230,1),(4560,2),(4950,1),(5250,1)],
+        # Step rhythm with jump pad and elevated orb
+        [(5610,1),(5880,2),(6270,1),(6570,2),(6960,1),(7260,1),(7560,2)],
+        # Dense but fair double/triple beats
+        [(7920,1),(8190,2),(8580,1),(8880,3),(9360,1),(9660,2)],
+        # Alternating jump sequences and breathing room
+        [(10020,1),(10320,2),(10620,1)]
     ]
-    for si, xs in enumerate(phrases):
-        for j,x in enumerate(xs):
-            if j == 2 and si in (1,3,5):
-                spike(x,30,1009); spike(x+30,30,1009)
-            else:
-                spike(x,30,1009 if si%2 else 1002)
-        # Jump aids placed before selected raised beats.
-        if si in (0,2,4,6):
-            orb(36, xs[-2]-90, 150, 1004)
+    for si, phrase in enumerate(patterns):
+        for j,(x,count) in enumerate(phrase):
+            for k in range(count):
+                spike(x + k*30, 30, 1009 if (si+j)%2 else 1002)
+        # One distinct interaction per chapter; no forced blind orb spam.
+        if si == 0:
+            orb(36, 1740, 150, 1004)
+        elif si == 1:
+            orb(84, 4380, 180, 1009)
+        elif si == 2:
+            obj(35, 6120, 30, **{"21":1004, "22":1004})
+            orb(36, 6720, 165, 1004)
+        elif si == 3:
+            orb(84, 8430, 180, 1009)
         else:
-            orb(84, xs[1]-90, 180, 1009)
+            obj(35, 10170, 30, **{"21":1004, "22":1004})
+            orb(36, 10470, 150, 1004)
 
-    # Low platforms create varied jumps; avoid stacking on top of spikes.
-    for x in (1500,3210,4920,6630,8340,9810):
-        block(x,75,1.8,0.45,1002,1)
-        block(x+60,135,0.55,0.35,1004,1)
-
-    # Six visual chapters: different skyline silhouettes and framed vistas.
+    # Six coherent visual chapters. All decorative geometry is well above the
+    # jump corridor (y >= 300) and grouped for controlled pulse animation.
     chapters = [
-      (120,1680,1001,1004),(1920,3390,1009,1004),
-      (3630,5100,1002,1004),(5400,6810,1001,1009),
-      (7080,8520,1009,1002),(8820,10680,1002,1004)
+        (900, 2850, 1001, 1004, 301),
+        (3000, 5250, 1009, 1004, 302),
+        (5400, 7560, 1002, 1004, 303),
+        (7740, 9660, 1001, 1009, 304),
+        (9840, 10800, 1009, 1002, 305),
     ]
-    for ci,(a,b,tint,glow) in enumerate(chapters):
-        # Repeating ceiling ribs, with alternating heights for a deliberate rhythm.
-        for n,x in enumerate(range(a,b+1,180)):
-            h = 390 if n%2==0 else 480
-            block(x,h,0.48,0.22,tint,2)
-            block(x+30,h+60,0.18,0.65,glow,2)
-        # Large portal-like architectural frames, purely decorative and above route.
-        for x in (a+60,(a+b)//2,b-60):
-            block(x,270,0.22,1.35,tint,2)
-            block(x,510,1.05,0.18,glow,2)
-            block(x+60,390,0.18,0.72,tint,2)
-        # Layered distant skyline: stepped silhouettes, not random clutter.
-        for n,x in enumerate(range(a+120,b-90,240)):
-            height = 120 + (n%4)*60
-            block(x,690+height/2,1.0,height/120,tint, -1)
-            block(x+60,720+height/2,0.35,height/120,glow,-1)
-        # Floating diamonds/chevrons above the play corridor.
-        for x in range(a+150,b-90,360):
-            block(x,600,0.22,0.22,glow,1,45)
-            block(x+60,660,0.16,0.16,tint,1,45)
+    for ci,(a,b,tint,glow,gid) in enumerate(chapters):
+        # Distinct ceiling silhouettes, not a repetitive picket fence.
+        x = a
+        n = 0
+        while x <= b:
+            h = 330 + (n % 3) * 75
+            block(x, h, 0.65, 0.22, tint, 2, group=gid)
+            block(x+45, h+48, 0.16, 0.55, glow, 2, group=gid)
+            if n % 2 == 0:
+                block(x+75, h+105, 0.28, 0.28, glow, 1, 45, group=gid)
+            x += 150
+            n += 1
+        # Three large skyline frames per chapter, safely above gameplay.
+        for x in (a+90, (a+b)//2, b-90):
+            block(x, 360, 0.18, 1.15, tint, 2, group=gid)
+            block(x+45, 495, 0.9, 0.16, glow, 2, group=gid)
+            block(x+90, 405, 0.16, 0.8, tint, 2, group=gid)
+        # Distant skyline bands.
+        for n,x in enumerate(range(a+120, b-60, 240)):
+            height = 1.0 + (n%4)*0.35
+            block(x, 780, 0.9, height, tint, -1, group=gid)
+            block(x+45, 810, 0.3, height, glow, -1, group=gid)
 
-    # Distinct chapter separators: bright vertical light gates above the player.
-    for x,c in ((1800,1004),(3510,1009),(5220,1004),(6930,1002),(8640,1004),(10080,1009)):
-        block(x,420,0.12,2.4,c,3)
-        block(x+60,420,0.12,2.4,1001,3)
-        block(x+30,570,0.9,0.12,c,3)
+    # A thin, alternating floor-line accent, placed on the ground edge only.
+    # It is decorative and does not create solid blocks across the spawn.
+    for x in range(900, end_x, 180):
+        # Keep all decoration away from the actual jump path.
+        block(x, 285, 0.5, 0.10, 1002 if (x//180)%2 else 1004, -1,
+              group=301 + min(4, max(0, (x-900)//2200)))
 
-    # Small foreground floor inlays make the route readable without visual noise.
-    for x in range(120,end_x-120,180):
-        if not any(a-60 <= x <= b+60 for a,b in gaps):
-            block(x,60,0.7,0.12,1002 if (x//180)%2 else 1004,-1)
+    # 204 functional pulse triggers. Six groups are pulsed in sequence, so
+    # each chapter animates rhythmically without constant flicker.
+    groups = [301,302,303,304,305,301]
+    for i in range(204):
+        x = 900 + i*48
+        pulse(x, groups[i % len(groups)], 1.0)
 
-    # No experimental camera triggers or unknown trigger property IDs.
     header = (
       "kS38,"
       "1_8_2_12_3_24_6_1000|"
@@ -115,16 +129,17 @@ def build():
       ",;"
     )
     raw = header + "".join(objects)
-    encoded = base64.urlsafe_b64encode(gzip.compress(raw.encode(),mtime=0)).decode()
+    encoded = base64.urlsafe_b64encode(gzip.compress(raw.encode(), mtime=0)).decode()
     level = {
       "k2":"AURORA CIRCUIT",
-      "k3":base64.urlsafe_b64encode(b"Medium difficulty neon aurora circuit").decode(),
+      "k3":base64.urlsafe_b64encode(b"Neon rhythm runner - fair medium gameplay").decode(),
       "k4":encoded,"k5":"Koti","k7":4,"k8":0,"k16":1,"k21":2,"k23":3,
       "k50":40,"kCEK":4
     }
-    OUT.parent.mkdir(parents=True,exist_ok=True)
-    with OUT.open("wb") as f: plistlib.dump(level,f,fmt=plistlib.FMT_XML,sort_keys=False)
-    print(f"Built {OUT}: {len(objects)} objects, {end_x} units")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    with OUT.open("wb") as f:
+        plistlib.dump(level, f, fmt=plistlib.FMT_XML, sort_keys=False)
+    print(f"Built {OUT}: {len(objects)} objects, {trigger_count} pulse triggers, {end_x} units")
 
 if __name__ == "__main__":
     build()
