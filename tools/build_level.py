@@ -232,6 +232,25 @@ def build_visuals():
             else:
                 color(x+24,1004,rgb,0.3)
 
+            # Area effects animate only non-collidable decor in this bay.
+            # Each effect has a unique Effect ID and is explicitly stopped.
+            if bay_index % 5 == 0:
+                eid = 12000 + bay_index
+                common = {"51":g_front,"71":g_center,"225":eid,"222":150,
+                          "220":0,"252":0,"282":0.18,"341":1}
+                area_mode = (bay_index // 5) % 5
+                if area_mode == 0:
+                    trigger(3006,x+36,0,**{**common,"218":12,"231":90,"287":0})
+                elif area_mode == 1:
+                    trigger(3007,x+36,0,**{**common,"270":18})
+                elif area_mode == 2:
+                    trigger(3008,x+36,0,**{**common,"233":1.08,"235":1.08})
+                elif area_mode == 3:
+                    trigger(3009,x+36,0,**{**common,"286":1.0,"275":0.62})
+                else:
+                    trigger(3010,x+36,0,**{**common,"260":1004,"265":0.35})
+                trigger(3024,x+78,0,**{"51":eid})
+
             # Every fourth bay uses an actual spawn chain. The spawned triggers
             # are assigned to the matching group and marked Spawn Triggered.
             if bay_index % 4 == 0:
