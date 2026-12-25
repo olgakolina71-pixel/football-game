@@ -6,7 +6,7 @@ import gzip
 import plistlib
 from pathlib import Path
 
-OUT = Path("dist/NEON_RIOT_REWORK.gmd")
+OUT = Path("dist/NEON_RIOT_OPENING.gmd")
 objects: list[str] = []
 
 GRID = 30
