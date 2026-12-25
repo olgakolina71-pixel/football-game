@@ -70,10 +70,13 @@ def build_cube_intro():
     block(2820, 60, 1.5, 0.45, 2, 3)
     obj(35, 3480, 30, **{"21":3})
     obj(13, 3900, 90)
+    # Portal is framed by a ceiling gate so the player cannot jump over it.
+    block(3960, 300, 1, 10, 2, 3)
 
 def build_ball():
     # Ball section: broad lanes; alternating safe platforms give readable gravity swaps.
     obj(47, 4980, 90)
+    block(5040, 300, 1, 10, 2, 3)
     for x, y in [(5340,180),(5820,480),(6300,180),(6780,480),(7260,180)]:
         block(x, y, 2.2, 0.45, 2, 3)
         deco(87, x+30, y+120, 501, 4, 0.85, 0)
@@ -85,10 +88,12 @@ def build_ball():
     orb(84, 5580, 270, 3)
     orb(36, 7020, 330, 4)
     obj(12, 7860, 90)
+    block(7920, 300, 1, 10, 2, 3)
     stats["ball"] += 1
 
 def build_ship():
     obj(13, 8460, 90)
+    block(8520, 300, 1, 10, 2, 3)
     # 1x ship corridor: wide central lane, staggered lips; never a full-height wall.
     for x in (9000, 9780, 10560, 11340):
         block(x, 135, 1.0, 1.8, 2, 3)
@@ -98,6 +103,7 @@ def build_ship():
     for x in range(8880, 11760, 240):
         deco(88, x, 760, 602, 3, 0.75, (x//240)*23)
     obj(111, 12000, 90)
+    block(12060, 300, 1, 10, 2, 3)
     stats["ship"] += 1
 
 def build_ufo():
@@ -113,6 +119,7 @@ def build_ufo():
     orb(141, 13800, 240, 4)
     orb(36, 14760, 210, 3)
     obj(660, 15480, 90)
+    block(15540, 300, 1, 10, 2, 3)
     # Safe entry buffer into wave corridor.
     stats["ufo"] += 1
 
@@ -127,9 +134,17 @@ def build_wave():
             spike(x, 420, 3, upside=True, count=2)
             spike(x+150, 30, 1, count=2)
     obj(12, 18480, 90)
+    block(18540, 300, 1, 10, 2, 3)
     stats["wave"] += 1
 
 def build_final_cube():
+    # A short spider passage adds another real movement style before the finale.
+    obj(1331, 18600, 90)
+    block(18660, 300, 1, 10, 2, 3)
+    orb(3004, 18750, 180, 3)
+    obj(3005, 18870, 30, **{"21":4})
+    obj(12, 19020, 90)
+    block(19080, 300, 1, 10, 2, 3)
     # Return to cube. Rhythmic but physically conservative: single spikes and paired bursts.
     patterns = [(19080,1),(19410,1),(19740,2),(20220,1),(20550,2),(21030,1),(21360,1),(21690,2)]
     for x, n in patterns:
