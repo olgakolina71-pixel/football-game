@@ -142,55 +142,137 @@ def build_final_cube():
     trigger(34, 22620, 90)
 
 def build_visuals():
-    # A coherent industrial-neon world: reactor rings, gear stacks, framed skyline.
+    # A dense, layered industrial-neon environment. Every decorative object is
+    # explicitly No Touch; all animated groups are visual-only.
     chapters = [
-        (900,3900,301,(20,160,230),(7,12,30)),
-        (4980,7860,307,(90,220,190),(6,25,32)),
-        (8460,12000,313,(255,145,55),(28,14,24)),
-        (12600,15480,319,(185,85,255),(22,8,36)),
-        (16080,18480,325,(55,185,255),(5,12,32)),
-        (19080,22620,331,(255,85,115),(32,8,22)),
+        (900,3900,301,(20,175,245),(5,10,26)),
+        (4980,7860,307,(75,235,195),(4,20,25)),
+        (8460,12000,313,(255,150,55),(24,10,18)),
+        (12600,15480,319,(195,90,255),(18,5,28)),
+        (16080,18480,325,(55,195,255),(4,10,25)),
+        (19080,22620,331,(255,85,125),(28,5,18)),
     ]
-    for a,b,g,rgb,bg in chapters:
-        color(a,1000,bg,0.1)
-        color(a,1001,(max(0,bg[0]+12),max(0,bg[1]+12),max(0,bg[2]+18)),0.1)
-        color(a,1002,rgb,0.4)
-        # Repeated structural bays, with layered non-collidable geometry.
-        for j,x in enumerate(range(a+90,b-90,180)):
-            group=g+(j%4)
-            deco(85 if j%3==0 else 86,x,720,group,4,0.8+(j%3)*0.15,(j*17)%360,-2)
-            deco(53,x+60,560,group,3,0.8+(j%2)*0.25,45,-2)
-            deco(50,x+120,850,group,4,0.55,None,-2)
-            block(x,960,1.35,0.12,2,3,-2,group,False)
-            block(x+120,780,0.12,1.6,2,3,-2,group,False)
-            if j%2==0:
-                deco(18,x+90,1080,group,3,0.75,180,-2)
-            if j%4==0:
-                pulse(x+30,group,rgb)
-        # Big landmarks, kept well above the gameplay lane.
-        for k,x in enumerate((a+300,(a+b)//2,b-300)):
-            deco(394,x,1120,g+(k%4),4,1.35,0,-2)
-            deco(51,x+90,930,g+(k%4),3,1.8,45,-2)
-    # Accent transitions and short screen shake hits on section boundaries.
-    for x in (3900,7860,8460,12000,15480,18480,19080):
-        trigger(1520,x,0,**{"10":0.18,"51":0})
-    # A few animated decoration groups: controlled motion stays far from the player.
-    for i,x in enumerate((2100,6300,10200,14280,17400,20820)):
-        g=701+i
-        deco(85,x,1040,g,4,1.0,0,-2)
-        move(x+90,g,0,18,0.65)
-        rotate(x+180,g,90,0.8)
-        alpha(x+240,g,0.65,0.45)
-    # Trigger variety: group toggles/spawns on safe decorative-only groups.
-    for i,x in enumerate((3000,7200,11160,15000,17880,21600)):
-        group=760+i
-        deco(53,x,1180,group,4,1.1,45,-2)
-        trigger(1049,x+60,0,**{"51":group,"56":0})
-        trigger(1268,x+120,0,**{"51":group,"63":0})
-    # Color and pulse accents on the main object channel.
-    for x, rgb in ((3900,(70,210,255)),(7860,(100,255,210)),(12000,(255,170,75)),
-                   (15480,(210,110,255)),(18480,(70,210,255)),(19080,(255,90,125))):
-        color(x,1002,rgb,0.65)
+    bay_index = 0
+    camera_count = 0
+    for ci, (a,b,g,rgb,bg) in enumerate(chapters):
+        color(a,1000,bg,0.12)
+        color(a,1001,(max(0,bg[0]+14),max(0,bg[1]+18),max(0,bg[2]+24)),0.12)
+        color(a,1002,rgb,0.5)
+        color(a,1004,(min(255,rgb[0]+20),min(255,rgb[1]+20),min(255,rgb[2]+20)),0.35)
+        # 90-unit architectural bays; each one contains a complete layered motif.
+        for j,x in enumerate(range(a+30,b-30,90)):
+            bay_index += 1
+            base = 500 + bay_index*4
+            g_back, g_mid, g_front, g_center = base, base+1, base+2, base+3
+            c1 = 1002 if j%3 else 1004
+            c2 = 1009 if j%2 else 1001
+            # Back layer: large machinery silhouettes and structural braces.
+            deco(85,x+12,235,g_back,c1,0.95+(j%3)*0.12,(j*13)%360,-3)
+            deco(86,x+58,205,g_back,c2,0.75+(j%2)*0.15,(j*19)%360,-3)
+            deco(87,x+82,260,g_back,c1,0.62,0,-3)
+            deco(48,x+30,285,g_back,1000,0.9,0,-3)
+            deco(49,x+72,35,g_back,1001,0.8,0,-3)
+            # Mid layer: framed panels, pipes, braces and light strips.
+            for k in range(4):
+                xx=x+8+k*22
+                deco(237,xx,105,g_mid,c2,0.55,90,-2)
+                deco(227,xx+7,155,g_mid,c1,0.6,(k%2)*90,-2)
+                deco(50,xx+7,215,g_mid,c2,0.38,0,-2)
+                deco(53,xx+7,65,g_mid,c1,0.42,45,-2)
+            deco(229,x+45,280,g_mid,c1,0.55,0,-2)
+            deco(230,x+45,20,g_mid,c2,0.55,0,-2)
+            deco(225,x+45,150,g_mid,c1,0.48,90,-2)
+            deco(226,x+45,150,g_mid,c2,0.42,270,-2)
+            # Foreground trim: visible borders and lit mechanical details.
+            for k in range(5):
+                xx=x+5+k*18
+                deco(83,xx,18,g_front,c2,0.32,0,-1)
+                deco(83,xx,282,g_front,c1,0.32,0,-1)
+                deco(134,xx,150,g_front,c1,0.48,0,-1)
+                deco(60,xx+8,238,g_front,c2,0.35,0,-1)
+            deco(85,x+45,150,g_front,c1,0.5,(j*29)%360,-1)
+            deco(51,x+45,150,g_front,c2,0.68,0,-1)
+            # A single hidden pivot per animated bay, not a gameplay obstacle.
+            block(x+45,150,0.08,0.08,2,3,-3,g_center,False)
+
+            # Two reliable visual effects per bay: pulse and a second effect.
+            pulse(x+8,g_front,rgb)
+            mode = bay_index % 8
+            if mode == 0:
+                move(x+24,g_back,0,12,0.75)
+            elif mode == 1:
+                trigger(1346,x+24,0,**{"10":0.9,"51":g_front,"71":g_center,"68":30,"70":0})
+            elif mode == 2:
+                alpha(x+24,g_mid,0.72,0.5)
+            elif mode == 3:
+                trigger(2067,x+24,0,**{"10":0.7,"51":g_front,"71":g_center,"150":1.12,"151":1.12})
+            elif mode == 4:
+                trigger(1520,x+24,0,**{"10":0.16,"75":0.45,"84":0.04})
+            elif mode == 5:
+                # A pair of toggles makes a real on/off animation, not a dead toggle.
+                trigger(1049,x+24,0,**{"51":g_mid,"56":0})
+                trigger(1049,x+68,0,**{"51":g_mid,"56":1})
+            elif mode == 6:
+                trigger(1912,x+24,0,**{"51":g_front,"71":g_mid,"10":0.5})
+            else:
+                color(x+24,1004,rgb,0.3)
+
+            # Every fourth bay uses an actual spawn chain. The spawned triggers
+            # are assigned to the matching group and marked Spawn Triggered.
+            if bay_index % 4 == 0:
+                sg = 8000 + bay_index
+                obj(899,x+54,0,**{"7":rgb[0],"8":rgb[1],"9":rgb[2],"10":0.28,"23":1004,"57":str(sg),"62":1})
+                obj(1006,x+58,0,**{"7":rgb[0],"8":rgb[1],"9":rgb[2],"10":0.22,"45":0.05,"46":0.02,"47":0.15,"48":0,"51":g_front,"52":1,"57":str(sg),"62":1})
+                stats["triggers"] += 2
+                trigger(1268,x+48,0,**{"51":sg,"63":0.02})
+
+            # A few animated objects per chapter, always in the background.
+            if j % 5 == 0:
+                deco(394,x+45,305,g_back,1004,0.65,0,-3)
+                deco(51,x+45,305,g_back,1002,0.8,0,-3)
+
+        # Camera choreography at section entries and exits.
+        # Values stay restrained so the player remains visible and the route readable.
+        trigger(1913,a+90,0,**{"10":0.45,"371":0.96 if ci%2==0 else 1.04})
+        trigger(1916,a+180,0,**{"10":0.55,"28":0,"29":18 if ci%2==0 else -12})
+        trigger(2015,a+270,0,**{"10":0.5,"68":0,"70":0,"394":1})
+        trigger(2016,a+300,0,**{"371":1.0,"28":0,"29":0,"506":0.4})
+        camera_count += 4
+        # The free camera mode is used only in flight chapters, then restored.
+        if ci in (2,4):
+            trigger(2925,a+360,0,**{"111":1,"112":1,"113":3,"114":22})
+            trigger(2925,b-240,0,**{"111":0,"112":1,"113":3,"114":22})
+            camera_count += 2
+        # GP offset adds a small vertical composition change in high sections.
+        if ci in (1,3,5):
+            trigger(2901,a+540,0,**{"10":0.65,"28":0,"29":14 if ci==3 else -10,"101":0})
+            camera_count += 1
+
+    # Reset camera to neutral at the very end so the last landing is predictable.
+    trigger(1913,22500,0,**{"10":0.45,"371":1.0})
+    trigger(1916,22530,0,**{"10":0.45,"28":0,"29":0})
+    trigger(2015,22560,0,**{"10":0.35,"68":0,"70":0,"394":1})
+    camera_count += 3
+
+    # More gameplay-facing trigger variety, tied to visible decorative groups.
+    # These are not dummy triggers: each one has a real target and a defined effect.
+    for i,x in enumerate((1800,3300,5700,7200,9600,11400,13800,15000,17100,18000,20100,21600)):
+        group=900+i
+        deco(85,x,330,group,1004,0.7,0,-3)
+        deco(51,x,330,group,1002,0.9,0,-3)
+        trigger(1347,x+30,0,**{"10":1.0,"51":group,"72":0.25,"73":0.12})
+        trigger(1007,x+60,0,**{"10":0.45,"51":group,"35":0.55})
+        trigger(1006,x+90,0,**{"7":255,"8":255,"9":255,"10":0.2,"45":0.05,"46":0.02,"47":0.12,"48":0,"51":group,"52":1})
+        stats["triggers"] += 3
+
+    # A final camera pass with small, deliberate vertical framing changes.
+    for x, zoom, oy in ((4200,0.94,12),(8100,1.05,-10),(12300,0.96,18),
+                        (15800,1.04,-14),(18800,0.93,16),(22200,1.0,0)):
+        trigger(1913,x,0,**{"10":0.6,"371":zoom})
+        trigger(1916,x+45,0,**{"10":0.6,"28":0,"29":oy})
+        stats["triggers"] += 2
+
+    print(f"Visual bays: {bay_index}; camera triggers: {camera_count}")
 
 def main():
     build_cube_intro()
