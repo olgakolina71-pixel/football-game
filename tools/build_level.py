@@ -34,7 +34,7 @@ def pulse(x, group, strength=1.0):
     # Pulse trigger targeting a real decoration group; auto-activates as player passes.
     obj(1006, x, 0, **{
         "10": 0.25, "45": 0.08, "46": 0.04, "47": 0.13,
-        "51": group, "35": strength
+        "51": group, "52": 1, "48": 0, "7": 110, "8": 210, "9": 255
     })
     trigger_count += 1
 
