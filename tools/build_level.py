@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build VOLTAGE RIOT from a clean slate: readable four-part GD 2.2 level."""\n# Fresh rebuild; previous AURORA layout is not reused.
+"""Build VOLTAGE RIOT from a clean slate: readable four-part GD 2.2 level."""
+# Fresh rebuild; previous AURORA layout is not reused.
 from __future__ import annotations
 import base64, gzip, plistlib
 from pathlib import Path
