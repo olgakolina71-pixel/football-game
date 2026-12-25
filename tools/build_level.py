@@ -84,6 +84,7 @@ def build_ball():
     for x in (5580,6540,7500):
         spike(x,30,1,count=1)
     for x in (6060,7020):
+        block(x,630,1.4,1,2,3)
         spike(x,600,3,upside=True,count=1)
     orb(84, 5580, 270, 3)
     orb(36, 7020, 330, 4)
@@ -129,8 +130,10 @@ def build_wave():
     for i, x in enumerate(range(16080, 18120, 360)):
         if i % 2 == 0:
             spike(x, 30, 1, count=2)
+            block(x+150,450,4,1,2,3)
             spike(x+150, 420, 3, upside=True, count=2)
         else:
+            block(x,450,4,1,2,3)
             spike(x, 420, 3, upside=True, count=2)
             spike(x+150, 30, 1, count=2)
     obj(12, 18480, 90)
