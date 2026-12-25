@@ -91,7 +91,7 @@ def build():
     block(5400, 150, 0.65, 1.0, 1, 2, 0)
     block(6600, 510, 0.65, 1.0, 1, 2, 0)
     block(7800, 150, 0.65, 1.0, 1, 2, 0)
-    obj(12, 8520, 90)
+    obj(111, 8520, 90)  # UFO portal
     # CHAPTER 3 — UFO: tap rhythms and platforms with alternating heights.
     for x in (9060, 10140, 11220):
         spike(x, 30, 1)
@@ -117,7 +117,7 @@ def build():
         spike(x + 30, y + 45, 1)
     orb(36, 14220, 180, 4)
     orb(36, 16020, 180, 3)
-    obj(34, 18120, 90)
+    obj(34, 18120, 90)  # end trigger
 
     # Background palette progression: dark base, then four distinct color moods.
     color_change(900, 1000, (14, 8, 36), 0.1)
