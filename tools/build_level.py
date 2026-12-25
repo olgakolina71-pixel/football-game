@@ -269,7 +269,7 @@ def build_visuals():
         # Values stay restrained so the player remains visible and the route readable.
         trigger(1913,a+90,0,**{"10":0.45,"371":0.96 if ci%2==0 else 1.04})
         trigger(1916,a+180,0,**{"10":0.55,"28":0,"29":18 if ci%2==0 else -12})
-        trigger(2015,a+270,0,**{"10":0.5,"68":0,"70":0,"394":1})
+        trigger(2015,a+270,0,**{"10":0.5,"68":2.5 if ci%2==0 else -2.5,"70":0,"394":0})
         trigger(2016,a+300,0,**{"371":1.0,"28":0,"29":0,"506":0.4})
         camera_count += 4
         # The free camera mode is used only in flight chapters, then restored.
@@ -285,7 +285,7 @@ def build_visuals():
     # Reset camera to neutral at the very end so the last landing is predictable.
     trigger(1913,22500,0,**{"10":0.45,"371":1.0})
     trigger(1916,22530,0,**{"10":0.45,"28":0,"29":0})
-    trigger(2015,22560,0,**{"10":0.35,"68":0,"70":0,"394":1})
+    trigger(2015,22560,0,**{"10":0.35,"68":2.5 if ci%2==0 else -2.5,"70":0,"394":0})
     camera_count += 3
 
     # More gameplay-facing trigger variety, tied to visible decorative groups.
