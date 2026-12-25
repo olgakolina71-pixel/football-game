@@ -122,9 +122,9 @@ def build_wave():
     for i, x in enumerate(range(16080, 18120, 360)):
         if i % 2 == 0:
             spike(x, 30, 1, count=2)
-            spike(x+150, 780, 3, upside=True, count=2)
+            spike(x+150, 420, 3, upside=True, count=2)
         else:
-            spike(x, 780, 3, upside=True, count=2)
+            spike(x, 420, 3, upside=True, count=2)
             spike(x+150, 30, 1, count=2)
     obj(12, 18480, 90)
     stats["wave"] += 1
