@@ -11,11 +11,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Generate .gmd
+      - name: Generate level
         run: python tools/build_level.py
       - name: Upload level
         uses: actions/upload-artifact@v4
         with:
-          name: VOLTAGE-RIOT
-          path: dist/VOLTAGE_RIOT.gmd
+          name: NEON-FORGE
+          path: dist/NEON_FORGE.gmd
           if-no-files-found: error
