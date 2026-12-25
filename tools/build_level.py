@@ -37,10 +37,7 @@ def build() -> None:
         if not any(a <= x <= b for a, b in gaps):
             block(x, 15, color=1001, z=0)
 
-    # Six clear, evenly spaced gaps. No decorative cubes or spikes underneath the floor.
-    for a, b in gaps:
-        for x in range(a, b + GRID, GRID):
-            block(x, 105, color=1001, z=0)
+    # Six clear, evenly spaced gaps; leave them genuinely empty.
 
     # Main-route hazards: separated patterns, with consistent spacing and no stacked traps.
     patterns = [
